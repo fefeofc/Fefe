@@ -21,6 +21,8 @@ interface FinanceContextType {
   updateTransaction: (t: Transaction) => void
   deleteTransaction: (id: string) => void
   toggleTransactionPaid: (id: string) => void
+  payInstallment: (id: string) => void
+  undoInstallment: (id: string) => void
   addInvestment: (i: Omit<Investment, "id" | "userId">) => void
   updateInvestment: (i: Investment) => void
   deleteInvestment: (id: string) => void
@@ -94,6 +96,37 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         const next = prev.map((t) =>
           t.id === id ? { ...t, isPaid: !t.isPaid } : t
         )
+        storage.setTransactions(userId, next)
+        return next
+      })
+    },
+    [userId]
+  )
+
+  const payInstallment = useCallback(
+    (id: string) => {
+      setTransactions((prev) => {
+        const next = prev.map((t) => {
+          if (t.id !== id) return t
+          const total = t.installments ?? 0
+          const paid = Math.min(total, (t.installmentsPaid ?? 0) + 1)
+          return { ...t, installmentsPaid: paid }
+        })
+        storage.setTransactions(userId, next)
+        return next
+      })
+    },
+    [userId]
+  )
+
+  const undoInstallment = useCallback(
+    (id: string) => {
+      setTransactions((prev) => {
+        const next = prev.map((t) => {
+          if (t.id !== id) return t
+          const paid = Math.max(0, (t.installmentsPaid ?? 0) - 1)
+          return { ...t, installmentsPaid: paid }
+        })
         storage.setTransactions(userId, next)
         return next
       })
@@ -226,6 +259,8 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       updateTransaction,
       deleteTransaction,
       toggleTransactionPaid,
+      payInstallment,
+      undoInstallment,
       addInvestment,
       updateInvestment,
       deleteInvestment,
@@ -246,6 +281,8 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       updateTransaction,
       deleteTransaction,
       toggleTransactionPaid,
+      payInstallment,
+      undoInstallment,
       addInvestment,
       updateInvestment,
       deleteInvestment,

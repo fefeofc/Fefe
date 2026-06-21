@@ -4,8 +4,7 @@ import { useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/contexts/auth-context"
 import { FinanceProvider } from "@/contexts/finance-context"
-import { AppSidebar, MobileNav } from "@/components/layout/app-sidebar"
-import { AppHeader } from "@/components/layout/app-header"
+import { FinanceTopBar } from "@/components/finance/finance-top-bar"
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth()
@@ -29,15 +28,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <FinanceProvider>
-      <div className="flex h-screen overflow-hidden bg-background">
-        <AppSidebar />
-        <div className="flex flex-1 flex-col overflow-hidden">
-          <AppHeader />
-          <main className="flex-1 overflow-y-auto pb-20 lg:pb-6 p-4 lg:p-6">
-            {children}
-          </main>
-          <MobileNav />
-        </div>
+      <div className="flex h-screen flex-col overflow-hidden bg-background">
+        <FinanceTopBar />
+        <main className="flex-1 overflow-y-auto p-4 lg:p-6">{children}</main>
       </div>
     </FinanceProvider>
   )

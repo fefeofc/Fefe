@@ -22,6 +22,12 @@ export interface Transaction {
   isRecurring: boolean
   recurringFrequency?: RecurringFrequency
   isPaid?: boolean
+  /** Compra parcelada no cartao de credito */
+  isInstallment?: boolean
+  /** Quantidade total de parcelas */
+  installments?: number
+  /** Quantas parcelas ja foram pagas */
+  installmentsPaid?: number
 }
 
 export type InvestmentType = "renda-fixa" | "acoes" | "cripto" | "fundos" | "tesouro" | "outro"
